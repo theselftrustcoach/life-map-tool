@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Map</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f9f7f4;
+    --ink: #1a1e24;
+    --mid: #4a5568;
+    --light: #9aa5b1;
+    --rule: #e4e4e2;
+    --accent: #7a9bb5;
+    --gold: #b38e43;
+    --sage: #7a9e87;
+    --warm: #c4856a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Montserrat', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 24px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .header-sub {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--light);
+    font-weight: 300;
+  }
+
+  /* ── STEP INDICATOR ── */
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--light);
+    transition: color 0.3s;
+  }
+
+  .step.active { color: var(--ink); }
+  .step.done { color: var(--accent); }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rule);
+    transition: background 0.3s;
+  }
+
+  .step.active .step-dot { background: var(--ink); }
+  .step.done .step-dot { background: var(--accent); }
+
+  .step-line {
+    width: 32px;
+    height: 0.5px;
+    background: var(--rule);
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── QUESTION PANEL ── */
+  .question-card {
+    background: white;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    padding: 48px;
+    margin-bottom: 24px;
+  }
+
+  .question-number {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 32px;
+  }
+
+  .question-sub {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--light);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  /* ── AREA GRID ── */
+  .area-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .area-chip {
+    padding: 12px 16px;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    user-select: none;
+  }
+
+  .area-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .area-chip.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: white;
+  }
+
+  /* ── CUSTOM INPUT ── */
+  .custom-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .custom-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    background: white;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .custom-input:focus { border-color: var(--accent); }
+  .custom-input::placeholder { color: var(--light); }
+
+  .add-btn {
+    padding: 12px 20px;
+    background: var(--bg);
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  /* ── DATING PLACEMENT ── */
+  .placement-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .placement-option {
+    padding: 20px;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .placement-option:hover { border-color: var(--accent); }
+
+  .placement-option.selected {
+    border-color: var(--ink);
+    background: white;
+  }
+
+  .placement-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .placement-label {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .placement-desc {
+    font-size: 11px;
+    color: var(--light);
+    line-height: 1.5;
+  }
+
+  /* ── MAP VISUALIZATION ── */
+  .map-container {
+    background: white;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    padding: 48px;
+    margin-bottom: 24px;
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .map-svg {
+    width: 100%;
+    max-width: 600px;
+    height: 480px;
+  }
+
+  /* ── REFLECTION ── */
+  .reflection-block {
+    background: white;
+    border: 0.5px solid var(--rule);
+    border-radius: 2px;
+    padding: 40px 48px;
+    margin-bottom: 24px;
+  }
+
+  .reflection-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .reflection-question {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 22px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.55;
+    margin-bottom: 20px;
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+  }
+
+  .reflection-note {
+    font-size: 12px;
+    color: var(--light);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    border-radius: 2px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+  }
+
+  .btn-primary:hover { background: #2d3748; }
+  .btn-primary:disabled { background: var(--rule); color: var(--light); cursor: not-allowed; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--mid);
+    border: 0.5px solid var(--rule);
+  }
+
+  .btn-secondary:hover { border-color: var(--mid); color: var(--ink); }
+
+  /* ── COACH NOTE ── */
+  .coach-note {
+    background: #f0f4f8;
+    border-left: 2px solid var(--accent);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .coach-note-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .coach-note-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--mid);
+    line-height: 1.6;
+  }
+
+  /* ── CIRCLE COLORS ── */
+  .circle-colors {
+    --c1: #7a9bb5;
+    --c2: #7a9e87;
+    --c3: #b38e43;
+    --c4: #c4856a;
+    --c5: #9b7ab5;
+    --c6: #5a8a8a;
+    --c7: #b57a9b;
+    --c8: #8a7a5a;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="header-label">Life Map Exercise</p>
+  <h1 class="header-title">What does your life<br>actually look like?</h1>
+  <p class="header-sub">A map of what matters — and where everything lives</p>
+</div>
+
+<div class="steps" id="stepIndicator">
+  <div class="step active" data-step="1"><div class="step-dot"></div> Your Life</div>
+  <div class="step-line"></div>
+  <div class="step" data-step="2"><div class="step-dot"></div> What Matters</div>
+  <div class="step-line"></div>
+  <div class="step" data-step="3"><div class="step-dot"></div> Dating</div>
+  <div class="step-line"></div>
+  <div class="step" data-step="4"><div class="step-dot"></div> The Map</div>
+</div>
+
+<!-- ══ STEP 1 ══ -->
+<div class="panel active" id="step1">
+  <div class="question-card">
+    <p class="question-number">Step 01</p>
+    <p class="question-text">What do you love about your life right now?</p>
+    <p class="question-sub">Not what you want to fix. Not what's missing. What's actually working — the parts you'd protect if you could.</p>
+  </div>
+
+  <div class="coach-note">
+    <p class="coach-note-label">Coach Note</p>
+    <p class="coach-note-text">Let him answer freely. This is not a setup. You genuinely want to know what he values. The map only works if it's actually his.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goTo(2)">Continue</button>
+  </div>
+</div>
+
+<!-- ══ STEP 2 ══ -->
+<div class="panel" id="step2">
+  <div class="question-card">
+    <p class="question-number">Step 02</p>
+    <p class="question-text">What are the different areas of your life that matter to you?</p>
+    <p class="question-sub">Select what applies. Add anything that's missing. These become the circles in your map.</p>
+
+    <div class="area-grid" id="areaGrid">
+      <div class="area-chip" onclick="toggleArea(this, 'Work')">Work</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Health')">Health</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Friendships')">Friendships</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Family')">Family</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Faith')">Faith</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Finances')">Finances</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Personal Growth')">Personal Growth</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Purpose')">Purpose</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Hobbies')">Hobbies</div>
+      <div class="area-chip" onclick="toggleArea(this, 'Community')">Community</div>
+    </div>
+
+    <div class="custom-input-row">
+      <input class="custom-input" id="customArea" placeholder="Add something else..." onkeydown="if(event.key==='Enter') addCustomArea()" />
+      <button class="add-btn" onclick="addCustomArea()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="coach-note">
+    <p class="coach-note-label">Coach Note</p>
+    <p class="coach-note-text">Notice what he includes and what he doesn't. Notice what he adds that isn't on the list. The gaps are as telling as the selections.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">Back</button>
+    <button class="btn btn-primary" id="step2Next" onclick="goTo(3)" disabled>Continue</button>
+  </div>
+</div>
+
+<!-- ══ STEP 3 ══ -->
+<div class="panel" id="step3">
+  <div class="question-card">
+    <p class="question-number">Step 03</p>
+    <p class="question-text">Where does dating live in your life right now?</p>
+    <p class="question-sub">There is no right answer. Just an honest one.</p>
+
+    <div class="placement-grid">
+      <div class="placement-option" onclick="selectPlacement(this, 'connected')" id="place-connected">
+        <div class="placement-icon">⟲</div>
+        <div class="placement-label">Part of the picture</div>
+        <div class="placement-desc">Connected to who I am and the life I'm building</div>
+      </div>
+      <div class="placement-option" onclick="selectPlacement(this, 'separate')" id="place-separate">
+        <div class="placement-icon">◯</div>
+        <div class="placement-label">Separate from it</div>
+        <div class="placement-desc">Something I think about but keep at a distance</div>
+      </div>
+      <div class="placement-option" onclick="selectPlacement(this, 'missing')" id="place-missing">
+        <div class="placement-icon">—</div>
+        <div class="placement-label">Missing from it</div>
+        <div class="placement-desc">Something I want but haven't let in</div>
+      </div>
+      <div class="placement-option" onclick="selectPlacement(this, 'notneeded')" id="place-notneeded">
+        <div class="placement-icon">✓</div>
+        <div class="placement-label">Not needed</div>
+        <div class="placement-desc">My life feels complete as it is</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="coach-note">
+    <p class="coach-note-label">Coach Note</p>
+    <p class="coach-note-text">Don't respond to his choice. Just receive it. The map will show him what he just said more clearly than any words will.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(2)">Back</button>
+    <button class="btn btn-primary" id="step3Next" onclick="goTo(4)" disabled>See My Map</button>
+  </div>
+</div>
+
+<!-- ══ STEP 4 ══ -->
+<div class="panel" id="step4">
+  <div class="map-container">
+    <svg class="map-svg" id="mapSvg" viewBox="0 0 600 480"></svg>
+  </div>
+
+  <div class="reflection-block" id="reflectionBlock"></div>
+
+  <div class="coach-note" id="coachFinalNote"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(3)">Back</button>
+    <button class="btn btn-primary" onclick="window.print()">Print Map</button>
+  </div>
+</div>
+
+<script>
+  let selectedAreas = [];
+  let datingPlacement = null;
+  const colors = ['#7a9bb5','#7a9e87','#b38e43','#c4856a','#9b7ab5','#5a8a8a','#b57a9b','#8a7a5a','#6a8ab5','#a5875a'];
+
+  function goTo(step) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step' + step).classList.add('active');
+    document.querySelectorAll('.step').forEach(s => {
+      const n = parseInt(s.dataset.step);
+      s.classList.remove('active','done');
+      if (n === step) s.classList.add('active');
+      else if (n < step) s.classList.add('done');
+    });
+    if (step === 4) buildMap();
+    window.scrollTo(0, 0);
+  }
+
+  function toggleArea(el, name) {
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      selectedAreas = selectedAreas.filter(a => a !== name);
+    } else {
+      el.classList.add('selected');
+      selectedAreas.push(name);
+    }
+    document.getElementById('step2Next').disabled = selectedAreas.length === 0;
+  }
+
+  function addCustomArea() {
+    const input = document.getElementById('customArea');
+    const val = input.value.trim();
+    if (!val) return;
+    const chip = document.createElement('div');
+    chip.className = 'area-chip';
+    chip.textContent = val;
+    chip.onclick = function() { toggleArea(this, val); };
+    document.getElementById('areaGrid').appendChild(chip);
+    chip.click();
+    input.value = '';
+  }
+
+  function selectPlacement(el, type) {
+    document.querySelectorAll('.placement-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    datingPlacement = type;
+    document.getElementById('step3Next').disabled = false;
+  }
+
+  function buildMap() {
+    const svg = document.getElementById('mapSvg');
+    svg.innerHTML = '';
+
+    const cx = 300, cy = 240;
+    const coreR = 36;
+    const areaR = 52;
+    const n = selectedAreas.length;
+
+    // Defs for subtle drop shadow
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    defs.innerHTML = `
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,0.08)"/>
+      </filter>
+    `;
+    svg.appendChild(defs);
+
+    // Place life area circles in a ring
+    const ringR = n <= 4 ? 140 : n <= 6 ? 155 : 168;
+
+    selectedAreas.forEach((area, i) => {
+      const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+      const ax = cx + ringR * Math.cos(angle);
+      const ay = cy + ringR * Math.sin(angle);
+      const color = colors[i % colors.length];
+
+      // Connection line to center
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+      line.setAttribute('x2', ax); line.setAttribute('y2', ay);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', '1');
+      line.setAttribute('stroke-opacity', '0.25');
+      svg.appendChild(line);
+
+      // Area circle
+      const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('filter','url(#shadow)');
+
+      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      circle.setAttribute('cx', ax); circle.setAttribute('cy', ay);
+      circle.setAttribute('r', areaR);
+      circle.setAttribute('fill', color);
+      circle.setAttribute('fill-opacity', '0.12');
+      circle.setAttribute('stroke', color);
+      circle.setAttribute('stroke-width', '1.5');
+      g.appendChild(circle);
+      svg.appendChild(g);
+
+      // Label
+      const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+      text.setAttribute('x', ax); text.setAttribute('y', ay + 5);
+      text.setAttribute('text-anchor','middle');
+      text.setAttribute('font-family','Montserrat,sans-serif');
+      text.setAttribute('font-size','11');
+      text.setAttribute('font-weight','500');
+      text.setAttribute('fill', color);
+      text.textContent = area;
+      svg.appendChild(text);
+    });
+
+    // Center YOU circle
+    const youG = document.createElementNS('http://www.w3.org/2000/svg','g');
+    youG.setAttribute('filter','url(#shadow)');
+    const youCircle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    youCircle.setAttribute('cx', cx); youCircle.setAttribute('cy', cy);
+    youCircle.setAttribute('r', coreR);
+    youCircle.setAttribute('fill', '#1a1e24');
+    youCircle.setAttribute('stroke', 'none');
+    youG.appendChild(youCircle);
+    svg.appendChild(youG);
+
+    const youText = document.createElementNS('http://www.w3.org/2000/svg','text');
+    youText.setAttribute('x', cx); youText.setAttribute('y', cy + 6);
+    youText.setAttribute('text-anchor','middle');
+    youText.setAttribute('font-family','Cormorant Garamond,Georgia,serif');
+    youText.setAttribute('font-size','16');
+    youText.setAttribute('font-weight','300');
+    youText.setAttribute('fill','#f9f7f4');
+    youText.textContent = 'You';
+    svg.appendChild(youText);
+
+    // Dating circle placement
+    let dx, dy, datingColor, datingOpacity, datingStroke;
+    if (datingPlacement === 'connected') {
+      // Blend into the ring naturally
+      const angle = -Math.PI / 2 + (2 * Math.PI * 0.75);
+      dx = cx + (ringR - 20) * Math.cos(angle);
+      dy = cy + (ringR - 20) * Math.sin(angle);
+      datingOpacity = '0.14';
+      datingStroke = '#b38e43';
+      datingColor = '#b38e43';
+    } else if (datingPlacement === 'separate') {
+      dx = cx + 230; dy = cy - 60;
+      datingOpacity = '0.08';
+      datingStroke = '#b38e43';
+      datingColor = '#b38e43';
+    } else if (datingPlacement === 'missing') {
+      dx = cx + 230; dy = cy + 60;
+      datingOpacity = '0.0';
+      datingStroke = '#b38e43';
+      datingColor = '#b38e43';
+    } else {
+      // notneeded — very faint, far away
+      dx = cx + 260; dy = cy + 100;
+      datingOpacity = '0.0';
+      datingStroke = '#dde2e8';
+      datingColor = '#9aa5b1';
+    }
+
+    // Dashed connection for separate/missing
+    if (datingPlacement === 'separate' || datingPlacement === 'missing') {
+      const dl = document.createElementNS('http://www.w3.org/2000/svg','line');
+      dl.setAttribute('x1', cx); dl.setAttribute('y1', cy);
+      dl.setAttribute('x2', dx); dl.setAttribute('y2', dy);
+      dl.setAttribute('stroke', '#b38e43');
+      dl.setAttribute('stroke-width','1');
+      dl.setAttribute('stroke-opacity','0.2');
+      dl.setAttribute('stroke-dasharray','4 4');
+      svg.appendChild(dl);
+    }
+
+    const dg = document.createElementNS('http://www.w3.org/2000/svg','g');
+    dg.setAttribute('filter','url(#shadow)');
+    const dCircle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dCircle.setAttribute('cx', dx); dCircle.setAttribute('cy', dy);
+    dCircle.setAttribute('r', areaR);
+    dCircle.setAttribute('fill', datingStroke);
+    dCircle.setAttribute('fill-opacity', datingOpacity);
+    dCircle.setAttribute('stroke', datingStroke);
+    dCircle.setAttribute('stroke-width', datingPlacement === 'notneeded' ? '1' : '1.5');
+    dCircle.setAttribute('stroke-dasharray', datingPlacement === 'missing' || datingPlacement === 'notneeded' ? '5 3' : 'none');
+    dg.appendChild(dCircle);
+    svg.appendChild(dg);
+
+    const dText = document.createElementNS('http://www.w3.org/2000/svg','text');
+    dText.setAttribute('x', dx); dText.setAttribute('y', dy + 5);
+    dText.setAttribute('text-anchor','middle');
+    dText.setAttribute('font-family','Montserrat,sans-serif');
+    dText.setAttribute('font-size','11');
+    dText.setAttribute('font-weight','500');
+    dText.setAttribute('fill', datingColor);
+    dText.textContent = 'Dating';
+    svg.appendChild(dText);
+
+    // Reflection
+    buildReflection();
+  }
+
+  function buildReflection() {
+    const block = document.getElementById('reflectionBlock');
+    const note = document.getElementById('coachFinalNote');
+
+    const reflections = {
+      connected: {
+        label: 'The Map Says',
+        question: 'Dating is already part of the picture you drew. What would it mean to let it fully in?',
+        coach: 'He placed dating inside his life. Hold that. Ask him what he notices about where he put it.',
+        final: 'Is this a decision or a default?'
+      },
+      separate: {
+        label: 'The Map Says',
+        question: 'Dating is somewhere outside the life you drew. Is that where you want it to stay?',
+        coach: 'He knows it\'s separate. He put it there himself. Don\'t interpret it — ask him what he sees.',
+        final: 'Is this a decision or a default?'
+      },
+      missing: {
+        label: 'The Map Says',
+        question: 'There\'s a circle on your map that\'s empty. What would it take to let something in?',
+        coach: 'The empty circle is powerful. Let him look at it. Silence is fine here.',
+        final: 'Is this a decision or a default?'
+      },
+      notneeded: {
+        label: 'The Map Says',
+        question: 'You\'ve drawn a full life. Does this feel complete to you?',
+        coach: 'If this is genuinely true for him, honor it. The question is whether it\'s chosen or defended.',
+        final: 'Is this a decision or a default?'
+      }
+    };
+
+    const r = reflections[datingPlacement];
+
+    block.innerHTML = `
+      <p class="reflection-label">${r.label}</p>
+      <p class="reflection-question">${r.question}</p>
+      <p class="reflection-question" style="margin-top:16px; font-size:20px;">${r.final}</p>
+      <p class="reflection-note" style="margin-top:20px;">Whatever his answer is — that is the coaching. Not where the circle lands. What he decides to do with what he sees.</p>
+    `;
+
+    note.innerHTML = `
+      <p class="coach-note-label">Coach Note — Julia</p>
+      <p class="coach-note-text">${r.coach}</p>
+    `;
+  }
+</script>
+</body>
+</html>
